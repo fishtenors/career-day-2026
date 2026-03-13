@@ -59,8 +59,6 @@ function InputScreen({ stepIndex, answers, onAnswer }) {
 
 function StoryScreen({ answers, onRestart }) {
   const story = buildStory(answers)
-  const storyRef = useRef(null)
-
   useEffect(() => {
     speakStory(story)
     return () => window.speechSynthesis.cancel()
@@ -94,7 +92,7 @@ function StoryScreen({ answers, onRestart }) {
   return (
     <div className="screen">
       <h2>Your Victory Royale Story!</h2>
-      <div className="story-card" ref={storyRef}>
+      <div className="story-card">
         {renderStory()}
       </div>
       <div className="button-row">
