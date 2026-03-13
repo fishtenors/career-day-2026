@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Day 2026 — Technology Engineer</title>
+
+  <!-- === FONTS === -->
+  <!-- Exo 2: Bold futuristic display — like Clash Display but on Google Fonts -->
+  <!-- Share Tech Mono: Terminal-style monospace for hacker accents -->
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===========================================
+       THEME — Change these to restyle everything
+       =========================================== */
+    :root {
+      --bg-primary:    #0a0f1c;
+      --bg-card:       rgba(255, 255, 255, 0.04);
+      --bg-card-hover: rgba(0, 255, 204, 0.07);
+      --text-primary:  #ffffff;
+      --text-dim:      rgba(255, 255, 255, 0.45);
+      --cyan:          #00ffcc;
+      --cyan-glow:     rgba(0, 255, 204, 0.35);
+      --magenta:       #ff00aa;
+      --magenta-glow:  rgba(255, 0, 170, 0.3);
+      --yellow:        #ffe033;
+
+      /* Typography — all clamp() */
+      --title-size:    clamp(2.5rem, 7vw, 6.5rem);
+      --h2-size:       clamp(1.5rem, 3.5vw, 3rem);
+      --h3-size:       clamp(1rem, 2vw, 1.6rem);
+      --body-size:     clamp(0.8rem, 1.4vw, 1.05rem);
+      --small-size:    clamp(0.6rem, 1vw, 0.8rem);
+      --mono-size:     clamp(0.6rem, 1.1vw, 0.82rem);
+
+      /* Spacing */
+      --slide-padding: clamp(2rem, 5vw, 5rem);
+      --content-gap:   clamp(1rem, 2.5vw, 2.5rem);
+      --card-pad:      clamp(1.2rem, 2.5vw, 2rem);
+
+      /* Easing */
+      --expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ===========================================
+       VIEWPORT BASE — Mandatory styles
+       (copied from viewport-base.css)
+       =========================================== */
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+    }
+    html {
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-height: 100%;
+      overflow: hidden;
+      padding: var(--slide-padding);
+    }
+    .card, .container, .content-box {
+      max-width: min(90vw, 1000px);
+      max-height: min(80vh, 700px);
+    }
+    img, .image-container {
+      max-width: 100%;
+      max-height: min(50vh, 400px);
+      object-fit: contain;
+    }
+
+    /* Short viewports */
+    @media (max-height: 700px) {
+      :root {
+        --slide-padding: clamp(1rem, 3vw, 2.5rem);
+        --content-gap: clamp(0.5rem, 1.5vw, 1.2rem);
+        --title-size: clamp(2rem, 5.5vw, 4rem);
+        --h2-size: clamp(1.2rem, 3vw, 2.2rem);
+      }
+    }
+    @media (max-height: 600px) {
+      :root {
+        --slide-padding: clamp(0.75rem, 2.5vw, 1.5rem);
+        --content-gap: clamp(0.4rem, 1vw, 0.8rem);
+        --title-size: clamp(1.5rem, 4.5vw, 2.8rem);
+        --body-size: clamp(0.65rem, 1.1vw, 0.9rem);
+      }
+      .nav-dots, .keyboard-hint, .decorative { display: none; }
+    }
+    @media (max-height: 500px) {
+      :root {
+        --slide-padding: clamp(0.5rem, 2vw, 1rem);
+        --title-size: clamp(1.2rem, 3.5vw, 1.8rem);
+        --h2-size: clamp(1rem, 2.5vw, 1.5rem);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ===========================================
+       RESET
+       =========================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Exo 2', sans-serif;
+    }
+
+    /* ===========================================
+       SHARED BACKGROUND ELEMENTS
+       Applied to every slide
+       =========================================== */
+
+    /* Grid overlay — subtle structural lines on all slides */
+    .grid-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 255, 204, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 204, 0.05) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glow orbs — ambient light blobs, unique per slide */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===========================================
+       SHARED ANIMATIONS
+       .reveal triggers when .slide gets .visible class
+       =========================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s var(--expo), transform 0.7s var(--expo);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(calc(-1 * clamp(20px, 4vw, 50px)));
+      transition: opacity 0.6s var(--expo), transform 0.6s var(--expo);
+    }
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.88);
+      transition: opacity 0.6s var(--expo), transform 0.6s var(--spring);
+    }
+    .slide.visible .reveal,
+    .slide.visible .reveal-left,
+    .slide.visible .reveal-scale {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Stagger delays for sequential reveals */
+    .stagger-1 { transition-delay: 0.1s; }
+    .stagger-2 { transition-delay: 0.25s; }
+    .stagger-3 { transition-delay: 0.4s; }
+    .stagger-4 { transition-delay: 0.55s; }
+    .stagger-5 { transition-delay: 0.7s; }
+    .stagger-6 { transition-delay: 0.85s; }
+
+    /* ===========================================
+       REUSABLE UI COMPONENTS
+       =========================================== */
+
+    /* Mono tag line — the terminal-style labels */
+    .mono-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: var(--mono-size);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+    .mono-tag::before { content: '> '; }
+
+    /* Neon text glow */
+    .glow-cyan  { text-shadow: 0 0 20px var(--cyan-glow),  0 0 40px var(--cyan-glow); }
+    .glow-magenta { text-shadow: 0 0 20px var(--magenta-glow), 0 0 40px var(--magenta-glow); }
+
+    /* Glowing line divider */
+    .neon-divider {
+      width: clamp(40px, 8vw, 80px);
+      height: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan-glow);
+      margin: clamp(0.6rem, 1.5vh, 1.5rem) 0;
+    }
+
+    /* ===========================================
+       PROGRESS BAR
+       Thin line at top tracking scroll position
+       =========================================== */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--magenta));
+      box-shadow: 0 0 8px var(--cyan-glow);
+      width: 0%;
+      transition: width 0.3s ease;
+      z-index: 1000;
+    }
+
+    /* ===========================================
+       NAV DOTS
+       Right-side slide indicator
+       =========================================== */
+    .nav-dots {
+      position: fixed;
+      right: clamp(1rem, 2.5vw, 2.5rem);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.5rem, 1vh, 1rem);
+      z-index: 500;
+    }
+    .nav-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid transparent;
+    }
+    .nav-dot.active {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan-glow);
+    }
+    .nav-dot:hover { background: rgba(0,255,204,0.5); }
+
+    /* ===========================================
+       SLIDE 1 — TITLE / INTRO
+       =========================================== */
+    #slide-1 {
+      background: var(--bg-primary);
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Left cyan orb */
+    #slide-1 .orb-1 {
+      width: clamp(300px, 50vw, 700px);
+      height: clamp(300px, 50vw, 700px);
+      background: radial-gradient(circle, rgba(0,255,204,0.12) 0%, transparent 70%);
+      top: calc(-1 * clamp(80px, 15vw, 200px));
+      left: calc(-1 * clamp(80px, 15vw, 200px));
+      animation: pulse 5s ease-in-out infinite alternate;
+    }
+    /* Right magenta orb */
+    #slide-1 .orb-2 {
+      width: clamp(200px, 35vw, 500px);
+      height: clamp(200px, 35vw, 500px);
+      background: radial-gradient(circle, rgba(255,0,170,0.1) 0%, transparent 70%);
+      bottom: calc(-1 * clamp(60px, 10vw, 150px));
+      right: calc(-1 * clamp(40px, 8vw, 120px));
+      animation: pulse 7s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes pulse {
+      from { transform: scale(1); opacity: 0.7; }
+      to   { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Slide 1 content layout */
+    .s1-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: var(--slide-padding);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(0.6rem, 1.5vh, 1.5rem);
+      max-width: min(90vw, 900px);
+    }
+
+    /* Blinking cursor in the tag */
+    .cursor-blink {
+      display: inline-block;
+      width: 0.6em;
+      height: 1em;
+      background: var(--cyan);
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .s1-title {
+      font-weight: 900;
+      font-size: var(--title-size);
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .s1-name { color: #ffffff; display: block; }
+    .s1-role {
+      color: var(--cyan);
+      display: block;
+      text-shadow: 0 0 25px var(--cyan-glow), 0 0 50px var(--cyan-glow);
+    }
+
+    .s1-tagline {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: var(--body-size);
+      color: var(--text-dim);
+      letter-spacing: 0.08em;
+    }
+
+    /* Badge row */
+    .badge-row {
+      display: flex;
+      gap: clamp(0.5rem, 1.5vw, 1rem);
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: clamp(0.4rem, 1vh, 1rem);
+    }
+    .badge {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: var(--small-size);
+      padding: 0.35em 0.9em;
+      border-radius: 3px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .badge-cyan    { border: 1px solid var(--cyan);    color: var(--cyan);    box-shadow: 0 0 8px rgba(0,255,204,0.2);  }
+    .badge-magenta { border: 1px solid var(--magenta); color: var(--magenta); box-shadow: 0 0 8px rgba(255,0,170,0.2); }
+    .badge-dim     { border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.5); }
+
+    /* Scroll hint */
+    .scroll-hint {
+      position: absolute;
+      bottom: clamp(1.2rem, 3vh, 2.5rem);
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: var(--small-size);
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4em;
+      z-index: 1;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    .scroll-hint::after {
+      content: '';
+      width: 1px;
+      height: clamp(20px, 4vh, 35px);
+      background: linear-gradient(to bottom, var(--cyan), transparent);
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ===========================================
+       SLIDE 2 — WHAT I DO
+       Three topic cards in a row
+       =========================================== */
+    #slide-2 {
+      background: var(--bg-primary);
+    }
+
+    #slide-2 .orb-1 {
+      width: clamp(250px, 40vw, 550px);
+      height: clamp(250px, 40vw, 550px);
+      background: radial-gradient(circle, rgba(255,0,170,0.08) 0%, transparent 70%);
+      top: calc(-1 * clamp(50px, 10vw, 130px));
+      right: clamp(5%, 10vw, 15%);
+      animation: pulse 6s ease-in-out infinite alternate;
+    }
+    #slide-2 .orb-2 {
+      width: clamp(180px, 28vw, 380px);
+      height: clamp(180px, 28vw, 380px);
+      background: radial-gradient(circle, rgba(0,255,204,0.08) 0%, transparent 70%);
+      bottom: calc(-1 * clamp(40px, 8vw, 100px));
+      left: clamp(5%, 8vw, 12%);
+      animation: pulse 8s ease-in-out infinite alternate-reverse;
+    }
+
+    .s2-content {
+      position: relative;
+      z-index: 1;
+      padding: var(--slide-padding);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+      gap: var(--content-gap);
+    }
+
+    .s2-header {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.3rem, 0.8vh, 0.8rem);
+    }
+
+    .s2-title {
+      font-weight: 900;
+      font-size: var(--h2-size);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+    }
+
+    /* Three topic cards in a row */
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(0.8rem, 2vw, 1.5rem);
+    }
+
+    .topic-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(0, 255, 204, 0.15);
+      border-radius: 8px;
+      padding: var(--card-pad);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.6rem, 1.2vh, 1.2rem);
+      transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s var(--expo);
+      cursor: default;
+    }
+    .topic-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(0,255,204,0.4);
+      transform: translateY(calc(-1 * clamp(3px, 0.6vh, 6px)));
+    }
+
+    .topic-num {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: var(--small-size);
+      color: var(--cyan);
+      letter-spacing: 0.15em;
+    }
+
+    .topic-icon-wrap {
+      width: clamp(36px, 5vw, 52px);
+      height: clamp(36px, 5vw, 52px);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.1rem, 2.5vw, 1.8rem);
+    }
+    .icon-cyan    { background: rgba(0,255,204,0.12);  box-shadow: 0 0 12px rgba(0,255,204,0.15); }
+    .icon-magenta { background: rgba(255,0,170,0.12);  box-shadow: 0 0 12px rgba(255,0,170,0.15); }
+    .icon-yellow  { background: rgba(255,224,51,0.12); box-shadow: 0 0 12px rgba(255,224,51,0.15); }
+
+    .topic-name {
+      font-weight: 700;
+      font-size: var(--h3-size);
+      line-height: 1.1;
+    }
+
+    .topic-desc {
+      font-size: var(--body-size);
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    /* Stack vertically on narrow screens */
+    @media (max-width: 650px) {
+      .topic-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ===========================================
+       SLIDE 3 — CLOSING / INSPIRING
+       =========================================== */
+    #slide-3 {
+      background: var(--bg-primary);
+      align-items: center;
+      justify-content: center;
+    }
+
+    #slide-3 .orb-1 {
+      width: clamp(400px, 65vw, 900px);
+      height: clamp(400px, 65vw, 900px);
+      background: radial-gradient(circle, rgba(0,255,204,0.08) 0%, transparent 65%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: pulse 6s ease-in-out infinite alternate;
+    }
+
+    .s3-content {
+      position: relative;
+      z-index: 1;
+      padding: var(--slide-padding);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      text-align: center;
+      gap: var(--content-gap);
+      max-width: min(90vw, 820px);
+      margin: 0 auto;
+    }
+
+    .s3-eyebrow {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: var(--mono-size);
+      color: var(--magenta);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+    }
+    .s3-eyebrow::before { content: '>> '; }
+
+    .s3-title {
+      font-weight: 900;
+      font-size: clamp(2rem, 6.5vw, 5.5rem);
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .s3-body {
+      font-size: var(--body-size);
+      color: var(--text-dim);
+      line-height: 1.7;
+      max-width: min(85vw, 560px);
+    }
+
+    /* Ask me anything pill */
+    .ask-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7em;
+      background: rgba(0,255,204,0.08);
+      border: 1px solid rgba(0,255,204,0.3);
+      border-radius: 999px;
+      padding: 0.55em 1.4em;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: var(--body-size);
+      color: var(--cyan);
+      box-shadow: 0 0 20px rgba(0,255,204,0.1);
+    }
+    .ask-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 6px var(--cyan);
+      animation: blink 1.2s ease-in-out infinite;
+    }
+
+    /* Slide number watermark — bottom-right of every slide */
+    .slide-num {
+      position: absolute;
+      bottom: clamp(1rem, 2.5vh, 2rem);
+      right: clamp(1.5rem, 3vw, 3rem);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: var(--small-size);
+      color: rgba(255,255,255,0.12);
+      letter-spacing: 0.1em;
+      z-index: 2;
+    }
+
+    /* ===========================================
+       INLINE EDITING SYSTEM
+       User opted in — hover top-left corner or press E
+       Per html-template.md: JS-based hover with 400ms delay
+       (do NOT use CSS ~ sibling selector — pointer-events breaks it)
+       =========================================== */
+    .edit-hotzone {
+      position: fixed;
+      top: 0; left: 0;
+      width: 80px; height: 80px;
+      z-index: 10000;
+      cursor: pointer;
+    }
+    .edit-toggle {
+      position: fixed;
+      top: clamp(0.75rem, 2vh, 1.5rem);
+      left: clamp(0.75rem, 2vw, 1.5rem);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 10001;
+      background: rgba(0, 255, 204, 0.12);
+      border: 1px solid rgba(0, 255, 204, 0.4);
+      color: var(--cyan);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: var(--small-size);
+      padding: 0.4em 0.9em;
+      border-radius: 4px;
+      cursor: pointer;
+      letter-spacing: 0.1em;
+    }
+    .edit-toggle.show,
+    .edit-toggle.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .edit-toggle.active {
+      background: rgba(255, 0, 170, 0.15);
+      border-color: rgba(255, 0, 170, 0.5);
+      color: var(--magenta);
+    }
+
+    /* Editable text styling in edit mode */
+    body.edit-mode [contenteditable] {
+      outline: 1px dashed rgba(0,255,204,0.4);
+      border-radius: 3px;
+      cursor: text;
+      padding: 2px 4px;
+      margin: -2px -4px;
+    }
+    body.edit-mode [contenteditable]:focus {
+      outline: 1px solid var(--cyan);
+      box-shadow: 0 0 8px var(--cyan-glow);
+    }
+
+    /* Demo link — slide 3 */
+    .demo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6em;
+      background: rgba(255, 0, 170, 0.1);
+      border: 1px solid rgba(255, 0, 170, 0.4);
+      border-radius: 6px;
+      padding: 0.6em 1.4em;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: var(--body-size);
+      color: var(--magenta);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .demo-link:hover {
+      background: rgba(255, 0, 170, 0.18);
+      box-shadow: 0 0 18px rgba(255, 0, 170, 0.25);
+    }
+    .demo-link-icon {
+      font-size: 0.75em;
+    }
+
+    /* Export button — shown only in edit mode */
+    .export-btn {
+      position: fixed;
+      bottom: clamp(1rem, 2.5vh, 2rem);
+      left: clamp(0.75rem, 2vw, 1.5rem);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 10001;
+      background: rgba(255, 224, 51, 0.1);
+      border: 1px solid rgba(255, 224, 51, 0.4);
+      color: var(--yellow);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: var(--small-size);
+      padding: 0.4em 0.9em;
+      border-radius: 4px;
+      cursor: pointer;
+      letter-spacing: 0.1em;
+    }
+    body.edit-mode .export-btn {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Progress bar — updates on scroll via JS -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- Nav dots — generated by JS -->
+  <nav class="nav-dots" id="navDots" aria-label="Slide navigation"></nav>
+
+  <!-- Inline editing hotzone (top-left corner) -->
+  <div class="edit-hotzone" id="editHotzone"></div>
+  <button class="edit-toggle" id="editToggle" title="Edit mode (E)">✏ EDIT</button>
+  <button class="export-btn" id="exportBtn" title="Save edited file">⬇ EXPORT</button>
+
+
+  <!-- ===========================================
+       SLIDE 1 — TITLE / INTRO
+       =========================================== -->
+  <section class="slide grid-bg" id="slide-1" aria-label="Slide 1 of 3: Introduction">
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="s1-content">
+
+      <!-- Terminal-style tag with blinking cursor -->
+      <div class="mono-tag reveal stagger-1">
+        Career Day 2026<span class="cursor-blink"></span>
+      </div>
+
+      <!-- Hero name + role -->
+      <h1 class="s1-title reveal stagger-2">
+        <span class="s1-name">Hi, I'm Jason!</span>
+        <span class="s1-role">Technology<br>Engineer</span>
+      </h1>
+
+      <div class="neon-divider reveal stagger-3"></div>
+
+      <p class="s1-tagline reveal stagger-3">
+        I build, protect, and power the digital world
+      </p>
+
+      <!-- Topic badges — quick preview of what's coming -->
+      <div class="badge-row reveal stagger-4">
+        <span class="badge badge-dim">Software Development</span>
+        <span class="badge badge-magenta">AI</span>
+        <span class="badge badge-cyan">Cyber Security</span>
+      </div>
+
+    </div>
+
+    <!-- Scroll cue -->
+    <div class="scroll-hint decorative">SCROLL</div>
+
+    <div class="slide-num">01 / 03</div>
+  </section>
+
+
+  <!-- ===========================================
+       SLIDE 2 — WHAT I DO
+       Three topic cards
+       =========================================== -->
+  <section class="slide grid-bg" id="slide-2" aria-label="Slide 2 of 3: What I do">
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="s2-content">
+
+      <div class="s2-header">
+        <div class="mono-tag reveal stagger-1">What I Work On</div>
+        <h2 class="s2-title reveal stagger-2">
+          Three big areas of tech —<br>
+          <span style="color: var(--cyan);">all in one job.</span>
+        </h2>
+      </div>
+
+      <!-- The three topic cards -->
+      <div class="topic-grid">
+
+        <!-- Card 1: Software Development -->
+        <div class="topic-card reveal-scale stagger-3">
+          <div class="topic-num">01 — Software</div>
+          <div class="topic-icon-wrap icon-magenta">💻</div>
+          <div class="topic-name">Software Development</div>
+          <p class="topic-desc">
+            Writing code that makes apps, games, and websites come to life. If it runs on a screen, someone built it.
+          </p>
+        </div>
+
+        <!-- Card 2: AI -->
+        <div class="topic-card reveal-scale stagger-4">
+          <div class="topic-num">02 — AI</div>
+          <div class="topic-icon-wrap icon-yellow">🤖</div>
+          <div class="topic-name">Artificial Intelligence</div>
+          <p class="topic-desc">
+            Teaching computers to think, learn, and solve problems — like the AI behind your favorite games and voice assistants.
+          </p>
+        </div>
+
+        <!-- Card 3: Cyber Security -->
+        <div class="topic-card reveal-scale stagger-5">
+          <div class="topic-num">03 — Security</div>
+          <div class="topic-icon-wrap icon-cyan">🔒</div>
+          <div class="topic-name">Cyber Security</div>
+          <p class="topic-desc">
+            Keeping computers and data safe from hackers. Like being a digital superhero — but the cape is a firewall.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="slide-num">02 / 03</div>
+  </section>
+
+
+  <!-- ===========================================
+       SLIDE 3 — CLOSING / INSPIRING
+       =========================================== -->
+  <section class="slide grid-bg" id="slide-3" aria-label="Slide 3 of 3: You could do this too">
+
+    <div class="orb orb-1"></div>
+
+    <div class="s3-content">
+
+      <div class="s3-eyebrow reveal stagger-1">You could do this</div>
+
+      <h2 class="s3-title reveal stagger-2">
+        The future is built<br>
+        by <span style="color: var(--cyan);" class="glow-cyan">curious kids</span><br>
+        like you.
+      </h2>
+
+      <div class="neon-divider reveal stagger-3" style="margin: 0 auto;"></div>
+
+      <p class="s3-body reveal stagger-4">
+        Every app, every game, every website — someone learned to build it.
+        Technology is one of the most creative jobs in the world.
+        It starts with one question: <em style="color: rgba(255,255,255,0.75);">how does this work?</em>
+      </p>
+
+      <div class="ask-pill reveal stagger-5">
+        <div class="ask-dot"></div>
+        Ask me anything!
+      </div>
+
+      <a href="http://localhost:5173/" target="_blank" class="demo-link reveal stagger-6">
+        <span class="demo-link-icon">▶</span>
+        Try the interactive demo
+      </a>
+
+    </div>
+
+    <div class="slide-num">03 / 03</div>
+  </section>
+
+
+  <script>
+    /* ===========================================
+       SLIDE PRESENTATION CONTROLLER
+       Handles: keyboard nav, scroll, touch, progress bar, nav dots
+       =========================================== */
+    class SlidePresentation {
+      constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.totalSlides = this.slides.length;
+        this.currentIndex = 0;
+        this.isScrolling = false;
+
+        this.setupIntersectionObserver();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupWheelNav();
+        this.setupProgressBar();
+        this.setupNavDots();
+
+        // Mark first slide visible on load
+        this.slides[0].classList.add('visible');
+      }
+
+      /* Intersection Observer — triggers .visible class for animations */
+      setupIntersectionObserver() {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                this.currentIndex = this.slides.indexOf(entry.target);
+                this.updateProgressBar();
+                this.updateNavDots();
+              }
+            });
+          },
+          { threshold: 0.5 }
+        );
+        this.slides.forEach(slide => observer.observe(slide));
+      }
+
+      /* Keyboard navigation — arrows, space, page up/down */
+      setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+          // Skip if user is editing text
+          if (e.target.getAttribute('contenteditable')) return;
+
+          switch (e.key) {
+            case 'ArrowDown':
+            case 'ArrowRight':
+            case ' ':
+            case 'PageDown':
+              e.preventDefault();
+              this.goTo(this.currentIndex + 1);
+              break;
+            case 'ArrowUp':
+            case 'ArrowLeft':
+            case 'PageUp':
+              e.preventDefault();
+              this.goTo(this.currentIndex - 1);
+              break;
+            case 'Home':
+              e.preventDefault();
+              this.goTo(0);
+              break;
+            case 'End':
+              e.preventDefault();
+              this.goTo(this.totalSlides - 1);
+              break;
+          }
+        });
+      }
+
+      /* Touch/swipe navigation */
+      setupTouchNav() {
+        let startY = 0;
+        let startX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+          startY = e.touches[0].clientY;
+          startX = e.touches[0].clientX;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+          const dy = startY - e.changedTouches[0].clientY;
+          const dx = startX - e.changedTouches[0].clientX;
+          if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 50) {
+            this.goTo(this.currentIndex + (dy > 0 ? 1 : -1));
+          }
+        }, { passive: true });
+      }
+
+      /* Mouse wheel navigation with debounce */
+      setupWheelNav() {
+        let wheelTimeout = null;
+        document.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          if (wheelTimeout) return; // Debounce rapid scrolling
+          wheelTimeout = setTimeout(() => { wheelTimeout = null; }, 800);
+          this.goTo(this.currentIndex + (e.deltaY > 0 ? 1 : -1));
+        }, { passive: false });
+      }
+
+      /* Navigate to a specific slide index */
+      goTo(index) {
+        const clamped = Math.max(0, Math.min(this.totalSlides - 1, index));
+        if (clamped === this.currentIndex) return;
+        this.slides[clamped].scrollIntoView({ behavior: 'smooth' });
+      }
+
+      /* Progress bar — fills left to right across slides */
+      setupProgressBar() {
+        this.progressBar = document.getElementById('progressBar');
+        this.updateProgressBar();
+      }
+
+      updateProgressBar() {
+        const pct = this.totalSlides > 1
+          ? (this.currentIndex / (this.totalSlides - 1)) * 100
+          : 100;
+        this.progressBar.style.width = pct + '%';
+      }
+
+      /* Nav dots — generated and updated dynamically */
+      setupNavDots() {
+        this.navDotsContainer = document.getElementById('navDots');
+        this.slides.forEach((_, i) => {
+          const dot = document.createElement('button');
+          dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+          dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+          dot.addEventListener('click', () => this.goTo(i));
+          this.navDotsContainer.appendChild(dot);
+        });
+      }
+
+      updateNavDots() {
+        document.querySelectorAll('.nav-dot').forEach((dot, i) => {
+          dot.classList.toggle('active', i === this.currentIndex);
+        });
+      }
+    }
+
+    /* ===========================================
+       INLINE EDITOR
+       Hover top-left corner or press E to toggle edit mode.
+       Per html-template.md: JS-based hover with 400ms delay
+       (CSS ~ sibling selector cannot be used — pointer-events breaks it)
+       =========================================== */
+    class InlineEditor {
+      constructor() {
+        this.isActive = false;
+        this.editables = [];
+
+        this.toggle  = document.getElementById('editToggle');
+        this.hotzone = document.getElementById('editHotzone');
+        this.exportBtn = document.getElementById('exportBtn');
+
+        this.setupHotzoneHover();
+        this.setupToggleButton();
+        this.setupKeyboardShortcut();
+        this.setupExport();
+        this.loadSavedContent();
+      }
+
+      /* Hotzone hover — show edit button with 400ms grace period */
+      setupHotzoneHover() {
+        let hideTimeout = null;
+
+        const show = () => {
+          clearTimeout(hideTimeout);
+          this.toggle.classList.add('show');
+        };
+        const hide = () => {
+          hideTimeout = setTimeout(() => {
+            if (!this.isActive) this.toggle.classList.remove('show');
+          }, 400);
+        };
+
+        this.hotzone.addEventListener('mouseenter', show);
+        this.hotzone.addEventListener('mouseleave', hide);
+        this.toggle.addEventListener('mouseenter', show);
+        this.toggle.addEventListener('mouseleave', hide);
+
+        // Direct click on hotzone also toggles
+        this.hotzone.addEventListener('click', () => this.toggleEditMode());
+      }
+
+      setupToggleButton() {
+        this.toggle.addEventListener('click', () => this.toggleEditMode());
+      }
+
+      /* E key shortcut (skip when typing in an editable) */
+      setupKeyboardShortcut() {
+        document.addEventListener('keydown', (e) => {
+          if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable')) {
+            this.toggleEditMode();
+          }
+        });
+      }
+
+      toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('edit-mode', this.isActive);
+        this.toggle.classList.toggle('active', this.isActive);
+        this.toggle.textContent = this.isActive ? '✓ DONE' : '✏ EDIT';
+
+        if (this.isActive) {
+          this.enableEditing();
+          this.toggle.classList.add('show');
+        } else {
+          this.disableEditing();
+          this.saveContent();
+        }
+      }
+
+      /* Make all visible text elements editable */
+      enableEditing() {
+        const selectors = ['h1', 'h2', 'h3', 'p', '.mono-tag', '.badge', '.topic-name',
+                           '.topic-desc', '.s1-tagline', '.s3-eyebrow', '.ask-pill'];
+        this.editables = document.querySelectorAll(selectors.join(','));
+        this.editables.forEach(el => {
+          el.setAttribute('contenteditable', 'true');
+          el.setAttribute('spellcheck', 'false');
+        });
+      }
+
+      disableEditing() {
+        this.editables.forEach(el => {
+          el.removeAttribute('contenteditable');
+        });
+        this.editables = [];
+      }
+
+      /* Auto-save to localStorage */
+      saveContent() {
+        localStorage.setItem('career-day-2026-content', document.body.innerHTML);
+      }
+
+      loadSavedContent() {
+        const saved = localStorage.getItem('career-day-2026-content');
+        if (saved) {
+          // Restore only the slide content, not the script or controls
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(saved, 'text/html');
+          document.querySelectorAll('.slide').forEach((slide, i) => {
+            const savedSlide = doc.querySelectorAll('.slide')[i];
+            if (savedSlide) slide.innerHTML = savedSlide.innerHTML;
+          });
+        }
+      }
+
+      /* Export: saves the current HTML as a file */
+      setupExport() {
+        this.exportBtn.addEventListener('click', () => {
+          const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([html], { type: 'text/html' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'career-day-2026.html';
+          a.click();
+          URL.revokeObjectURL(a.href);
+        });
+      }
+    }
+
+    /* ===========================================
+       INIT — start everything on DOM ready
+       =========================================== */
+    const presentation = new SlidePresentation();
+    const editor = new InlineEditor();
+
+  </script>
+
+</body>
+</html>
