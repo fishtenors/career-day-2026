@@ -18,7 +18,7 @@ function InputScreen({ stepIndex, answers, onAnswer }) {
   const [value, setValue] = useState('')
   const inputRef = useRef(null)
   const prompt = PROMPTS[stepIndex]
-  const progress = ((stepIndex) / PROMPTS.length) * 100
+  const progress = ((stepIndex + 1) / PROMPTS.length) * 100
   const isLast = stepIndex === PROMPTS.length - 1
 
   useEffect(() => {
@@ -73,20 +73,32 @@ function StoryScreen({ answers, onRestart }) {
   }
 
   function renderStory() {
-    const parts = []
-    let remaining = story
-    const highlights = Object.values(answers)
+    // Build a version of the story with unique markers around each answer occurrence
+    // We replace in the original story string, not the remaining string, to handle
+    // all occurrences including duplicates
+    const MARKER = '\u0000'
+    const entries = Object.entries(answers) // [[key, value], ...]
 
-    // Replace each answer with a highlighted span
-    highlights.forEach(word => {
-      const idx = remaining.indexOf(word)
-      if (idx === -1) return
-      if (idx > 0) parts.push(remaining.slice(0, idx))
-      parts.push(<span key={word + idx} className="highlight">{word}</span>)
-      remaining = remaining.slice(idx + word.length)
-    })
-    parts.push(remaining)
-    return parts
+    // Split story into segments: plain text and highlighted spans
+    // Use a regex that finds all answer values (longest first to avoid partial matches)
+    const answerValues = [...new Set(Object.values(answers))]
+    answerValues.sort((a, b) => b.length - a.length) // longest first
+
+    if (answerValues.length === 0) return [story]
+
+    const pattern = new RegExp(
+      '(' + answerValues.map(v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')',
+      'g'
+    )
+
+    const segments = story.split(pattern)
+    const answerSet = new Set(Object.values(answers))
+
+    return segments.map((seg, i) =>
+      answerSet.has(seg)
+        ? <span key={i} className="highlight">{seg}</span>
+        : seg
+    )
   }
 
   return (
