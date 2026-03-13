@@ -90,7 +90,7 @@ function StoryScreen({ answers, onRestart }) {
   }
 
   return (
-    <div className="screen">
+    <div className="screen story-screen">
       <h2>Your Victory Royale Story!</h2>
       <div className="story-card">
         {renderStory()}

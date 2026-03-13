@@ -183,3 +183,13 @@ h2 {
   flex-wrap: wrap;
   justify-content: center;
 }
+
+.story-card {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.screen.story-screen {
+  overflow-y: auto;
+  max-height: 95vh;
+}
