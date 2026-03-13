@@ -59,17 +59,18 @@ function InputScreen({ stepIndex, answers, onAnswer }) {
 
 function StoryScreen({ answers, onRestart }) {
   const story = buildStory(answers)
-  useEffect(() => {
-    speakStory(story)
-    return () => window.speechSynthesis.cancel()
-  }, [story])
 
-  function speakStory(text) {
-    window.speechSynthesis.cancel()
-    const utterance = new SpeechSynthesisUtterance(text)
-    utterance.rate = 0.92
+  function speakStory() {
+    const synth = window.speechSynthesis
+    synth.cancel()
+    synth.resume()
+    const utterance = new SpeechSynthesisUtterance(story)
+    utterance.rate = 0.9
     utterance.pitch = 1.1
-    window.speechSynthesis.speak(utterance)
+    const voices = synth.getVoices()
+    const englishVoice = voices.find(v => v.lang.startsWith('en')) || voices[0]
+    if (englishVoice) utterance.voice = englishVoice
+    synth.speak(utterance)
   }
 
   function renderStory() {
@@ -108,8 +109,8 @@ function StoryScreen({ answers, onRestart }) {
         {renderStory()}
       </div>
       <div className="button-row">
-        <button className="btn btn-secondary" onClick={() => speakStory(story)}>
-          Read Again
+        <button className="btn btn-secondary" onClick={() => speakStory()}>
+          Read Aloud
         </button>
         <button className="btn" onClick={onRestart}>
           Play Again
