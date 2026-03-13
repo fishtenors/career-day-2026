@@ -58,7 +58,55 @@ function InputScreen({ stepIndex, answers, onAnswer }) {
 }
 
 function StoryScreen({ answers, onRestart }) {
-  return <div>Story placeholder</div>
+  const story = buildStory(answers)
+  const storyRef = useRef(null)
+
+  useEffect(() => {
+    speakStory(story)
+    return () => window.speechSynthesis.cancel()
+  }, [story])
+
+  function speakStory(text) {
+    window.speechSynthesis.cancel()
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.rate = 0.92
+    utterance.pitch = 1.1
+    window.speechSynthesis.speak(utterance)
+  }
+
+  function renderStory() {
+    const parts = []
+    let remaining = story
+    const highlights = Object.values(answers)
+
+    // Replace each answer with a highlighted span
+    highlights.forEach(word => {
+      const idx = remaining.indexOf(word)
+      if (idx === -1) return
+      if (idx > 0) parts.push(remaining.slice(0, idx))
+      parts.push(<span key={word + idx} className="highlight">{word}</span>)
+      remaining = remaining.slice(idx + word.length)
+    })
+    parts.push(remaining)
+    return parts
+  }
+
+  return (
+    <div className="screen">
+      <h2>Your Victory Royale Story!</h2>
+      <div className="story-card" ref={storyRef}>
+        {renderStory()}
+      </div>
+      <div className="button-row">
+        <button className="btn btn-secondary" onClick={() => speakStory(story)}>
+          Read Again
+        </button>
+        <button className="btn" onClick={onRestart}>
+          Play Again
+        </button>
+      </div>
+    </div>
+  )
 }
 
 export default function App() {
